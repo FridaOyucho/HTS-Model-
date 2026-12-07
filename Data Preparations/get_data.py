@@ -1,2 +1,7 @@
-"""HTS get_data functions, without GIS join."""
-from _hts_core import load_tables, prepare_tests, prepare_clients, prepare_eligibility, prepare_xwalk, merge_tables, exclude_known_positives, run_stage1_combine_and_filter
+"""HTS get_data functions."""
+PATHS = {
+    "eligibility": "/content/HTS_Model/data/eligibility.csv",
+    "tests": "/content/HTS_Model/data/tests.csv",
+    "clients": "/content/HTS_Model/data/clients.csv",
+    "xwalk": "/content/HTS_Model/data/xwalk.csv"
+}
