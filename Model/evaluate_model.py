@@ -17,6 +17,17 @@ from sklearn.preprocessing import LabelEncoder, OneHotEncoder
 from statsmodels.stats.proportion import proportion_confint
 from xgboost import XGBClassifier
 
+def predict_at_threshold(y_prob, threshold):
+    """
+    Convert predicted probabilities into binary predictions
+    using a specified classification threshold.
+    """
+    y_prob = np.asarray(y_prob)
+
+    y_pred = (y_prob >= threshold).astype(int)
+
+    return y_pred
+
 TARGET_COL = "FinalTestResult"
 SENSITIVITY_TARGETS = (0.90, 0.95)
 TARGETS_PCT = {90: 0.90, 95: 0.95}
