@@ -7,28 +7,26 @@ import subprocess
 import sys
 import os
 
-
 def run_data_prep():
 
-    # GitHub repository
+    # Main project folder
     repo = Path("/content/HTS-Model-/hts_pipeline_docker")
 
-    # Google Drive input folder
+    # Google Drive input data
     drive = Path("/content/drive/MyDrive/HTS-Model/data")
 
-    # Directory expected by existing data preparation
-    raw = repo / "hts_pipeline/data/raw"
+    # Input directory expected by data preparation
+    raw = repo / "data/raw"
     raw.mkdir(parents=True, exist_ok=True)
 
-    # Required HTS datasets
+    # Connect the four datasets
     files = [
         "eligibility",
         "tests",
         "clients",
-        "xwalk"
+        "ActiveEMRSites"
     ]
 
-    # Connect Google Drive files
     for name in files:
 
         matches = list(drive.rglob(f"{name}*.csv"))
@@ -38,11 +36,6 @@ def run_data_prep():
                 f"{name} not found in Google Drive"
             )
 
-        if len(matches) > 1:
-            raise ValueError(
-                f"Multiple files found for {name}: {matches}"
-            )
-
         source = matches[0]
         destination = raw / source.name
 
@@ -50,17 +43,21 @@ def run_data_prep():
             destination.unlink()
 
         elif destination.exists():
-            print(f"Already available: {destination.name}")
             continue
 
         os.symlink(source, destination)
 
-        print(f"Connected: {source.name}")
+        print("Connected:", source.name)
 
-    # Run existing data preparation script
-    script = repo / "hts_pipeline/data_prep.py"
+    # Execute data preparation within hts_pipeline_docker
+    script = repo / "data_prep/data_prep.py"
 
-    print("\nStarting HTS data preparation...")
+    if not script.exists():
+        raise FileNotFoundError(
+            f"Data preparation script missing: {script}"
+        )
+
+    print("\nStarting data preparation...")
 
     subprocess.run(
         [sys.executable, str(script)],
@@ -73,3 +70,4 @@ def run_data_prep():
 
 if __name__ == "__main__":
     run_data_prep()
+
