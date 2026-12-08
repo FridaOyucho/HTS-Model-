@@ -1,15 +1,36 @@
-"""Load HTS data from Google Drive; no GIS join or remote database dependency."""
-import os
+"""Load HTS datasets directly from Google Drive."""
+
 from pathlib import Path
 import pandas as pd
-DRIVE_BASE=Path(os.environ.get('HTS_DRIVE_INPUT_DIR','/content/drive/MyDrive/HTS-Model'))
 
-def get_data(filename, *, base=DRIVE_BASE, **read_csv_kwargs):
-    path=Path(base)/filename
-    if not path.is_file():raise FileNotFoundError(f'HTS source missing from Google Drive: {path}')
-    if path.suffix.lower() in ('.xlsx','.xls'):
-        return pd.read_excel(path,engine='openpyxl',**read_csv_kwargs)
-    return pd.read_csv(path,**read_csv_kwargs)
+# Google Drive folder
+DATA_DIR = Path("/content/drive/MyDrive/HTS-Model")
 
-def get_sources(filenames=('eligibility.csv','tests.csv','clients.csv'),base=DRIVE_BASE):
-    return {Path(name).stem:get_data(name,base=base) for name in filenames}
+def get_data(filename):
+    path = DATA_DIR / filename
+
+    if not path.exists():
+        raise FileNotFoundError(f"File not found: {path}")
+
+    return pd.read_csv(path)
+
+
+def get_sources():
+    files = {
+        "eligibility": "eligibility.csv",
+        "tests": "tests.csv",
+        "clients": "clients.csv",
+        "xwalk": "ActiveEMRSites_07152026.csv"
+    }
+
+    return {
+        name: get_data(filename)
+        for name, filename in files.items()
+    }
+
+
+if __name__ == "__main__":
+    data = get_sources()
+
+    for name, df in data.items():
+        print(f"{name}: {df.shape}")
