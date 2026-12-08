@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 # Google Drive folder
-DATA_DIR = Path("/content/drive/MyDrive/HTS-Model")
+DATA_DIR = Path("/content/drive/MyDrive/HTS-Model/data")
 
 def get_data(filename):
     path = DATA_DIR / filename
