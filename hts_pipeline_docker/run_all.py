@@ -48,7 +48,15 @@ print("Model artifacts verified!", flush=True)
 print("STEP 4: INFERENCE", flush=True)
 
 subprocess.run(
-    [sys.executable, str(base / "inference/run_inference.py")],
+    [
+        sys.executable,
+        str(base / "inference/run_inference.py"),
+        "--input",
+        str(drive / "HTS Data.xlsx"),
+        "--base",
+        str(drive),
+        "--smoke-test"
+    ],
     check=True
 )
 
