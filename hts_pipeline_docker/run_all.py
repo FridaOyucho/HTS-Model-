@@ -1,28 +1,55 @@
-"""Reliable full orchestration: use the previously successful run_pipeline.py,
-then score using the inference module. No duplicate prep/training invocation.
-"""
-import argparse,subprocess,sys
+import subprocess
+import sys
+import hashlib
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent
 
-def run_training(repo):
-    path=repo/'hts_pipeline'/'run_pipeline.py'
-    if not path.is_file():raise FileNotFoundError(path)
-    subprocess.run([sys.executable,str(path)],cwd=str(repo),check=True)
+base = Path("/content/HTS-Model-/hts_pipeline_docker")
+drive = Path("/content/drive/MyDrive/HTS-Model/pipeline_output")
 
-def run_inference(args):
-    cmd=[sys.executable,str(ROOT/'inference'/'run_inference.py'), '--input',str(args.input),'--base',str(args.base)]
-    if args.smoke_test:cmd.append('--smoke-test')
-    subprocess.run(cmd,check=True)
+# 1. Data preparation
+print("STEP 1: DATA PREPARATION", flush=True)
 
-def main():
-    p=argparse.ArgumentParser()
-    p.add_argument('--mode',choices=['training','inference','all'],default='inference')
-    p.add_argument('--repo',type=Path,default=Path('/content/HTS-Model-'))
-    p.add_argument('--base',type=Path,default=Path('/content/drive/MyDrive/HTS-Model/pipeline_output'))
-    p.add_argument('--input',type=Path,default=Path('/content/drive/MyDrive/HTS-Model/pipeline_output/HTS Data.xlsx'))
-    p.add_argument('--smoke-test',action='store_true')
-    args=p.parse_args()
-    if args.mode in ('training','all'):run_training(args.repo)
-    if args.mode in ('inference','all'):run_inference(args)
-if __name__=='__main__':main()
+subprocess.run(
+    [sys.executable, str(base / "data_prep/run_data_prep.py")],
+    check=True
+)
+
+# 2. Model training
+print("STEP 2: MODEL TRAINING", flush=True)
+
+subprocess.run(
+    [sys.executable, str(base / "model/run_model.py")],
+    check=True
+)
+
+# 3. Verify model artifacts
+print("STEP 3: VERIFY MODEL ARTIFACTS", flush=True)
+
+pairs = [
+    ("models/best_model.pkl",
+     "inference_artifacts/best_model.pkl"),
+    ("models/encoder.pkl",
+     "inference_artifacts/feature_encoder.pkl")
+]
+
+for trained, inference in pairs:
+    a = drive / trained
+    b = drive / inference
+
+    if not a.exists() or not b.exists():
+        raise FileNotFoundError(f"Missing artifact: {a} or {b}")
+
+    if hashlib.sha256(a.read_bytes()).digest() != hashlib.sha256(b.read_bytes()).digest():
+        raise ValueError(f"Artifacts do not match: {a.name}")
+
+print("Model artifacts verified!", flush=True)
+
+# 4. Inference
+print("STEP 4: INFERENCE", flush=True)
+
+subprocess.run(
+    [sys.executable, str(base / "inference/run_inference.py")],
+    check=True
+)
+
+print("FULL HTS PIPELINE COMPLETED SUCCESSFULLY!")
