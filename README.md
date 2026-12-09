@@ -11,11 +11,7 @@ python /content/HTS-Model-/hts_pipeline/hts_pipeline_one_run.py --mode train
 python /content/HTS-Model-/hts_pipeline/hts_pipeline_one_run.py --mode all --smoke-test
 ```
 
-`--mode all` runs prep, then train, then inference. Each existing stage must work as a standalone script and save the artifacts in the expected Drive location. Training may not automatically refresh `inference_artifacts`; verify before using `all`. For yesterday's trained model, use `--mode inference --smoke-test`.
-
-The `--smoke-test` switch reproduces yesterday's categorical conversion, which is not confirmed to match the original training categories. Do not use it for clinical decisions or accuracy estimates. For validated inference, omit the switch and resolve feature type compatibility first.
-
-## Docker API (development only)
+## Docker API 
 
 Place Dockerfile, requirements.txt at repository root; place api.py and predict_core.py in hts_pipeline. Pin the exact package versions from the training environment before production.
 
@@ -31,5 +27,3 @@ Example API request (must include all 42 real model feature names and correctly 
 ```bash
 curl -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json' -H 'x-api-key: replace-with-long-secret' -d '{"records":[{"PopulationType":"General Population"}]}'
 ```
-
-The example is deliberately incomplete and returns 422 until all model fields are supplied. Never send real patient records to an unsecured endpoint. API does not enable smoke-test casting. Model/encoder must be trusted, version-compatible joblib files. The `/health` endpoint only checks process liveness, not model readiness.
