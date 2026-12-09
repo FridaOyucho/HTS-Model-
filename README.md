@@ -1,6 +1,6 @@
 # HTS pipeline: single entry point and API
 
-Copy `hts_pipeline_one_run.py` and `predict_core.py` into your existing GitHub `hts_pipeline/` directory. Keep your existing `data_prep.py`, `train_model.py`, and `run_pipeline.py` unchanged.
+Copy `hts_pipeline_one_run.py` and `predict_core.py` into existing GitHub `hts_pipeline/` directory. Keep existing `data_prep.py`, `train_model.py`, and `run_pipeline.py` unchanged.
 
 ## Colab
 
